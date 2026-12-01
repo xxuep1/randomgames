@@ -1,0 +1,116 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+    <title>1</title>
+    <link rel="shortcut icon" href="favicon.ico">
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <link rel="apple-touch-icon" href="meta/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="HandheldFriendly" content="True">
+    <meta name="MobileOptimized" content="320">
+    <meta name="theme-color" content="#faf8ef">
+</head>
+<body>
+    <div class="container">
+        <div class="heading">
+            <h1 class="title">1</h1>
+            <div class="scores-container">
+                <div class="score-container">0</div>
+                <div class="best-container">0</div>
+            </div>
+        </div>
+
+        <p class="game-intro">Divide the numbers and get to the <strong>1 tile!</strong></p>
+
+        <div class="game-container">
+            <div class="game-message">
+                <p></p>
+                <div class="lower">
+                    <a style="display:none;" class="keep-playing-button">Keep going</a>
+                    <a class="retry-button">Try again</a>
+                </div>
+            </div>
+
+            <div class="grid-container">
+                <div class="grid-row">
+                    <div class="grid-cell"></div>
+                    <div class="grid-cell"></div>
+                    <div class="grid-cell"></div>
+                    <div class="grid-cell"></div>
+                </div>
+                <div class="grid-row">
+                    <div class="grid-cell"></div>
+                    <div class="grid-cell"></div>
+                    <div class="grid-cell"></div>
+                    <div class="grid-cell"></div>
+                </div>
+                <div class="grid-row">
+                    <div class="grid-cell"></div>
+                    <div class="grid-cell"></div>
+                    <div class="grid-cell"></div>
+                    <div class="grid-cell"></div>
+                </div>
+                <div class="grid-row">
+                    <div class="grid-cell"></div>
+                    <div class="grid-cell"></div>
+                    <div class="grid-cell"></div>
+                    <div class="grid-cell"></div>
+                </div>
+            </div>
+
+            <div class="tile-container"></div>
+        </div>
+
+        <p class="game-explanation">
+            <strong class="important">How to play:</strong>
+            Use your <strong>arrow keys</strong> to move the tiles.
+            When two tiles with the same number touch, they <strong>divide!</strong>
+            You win when you reach a tile with 1.
+        </p>
+    </div>
+
+    <script>
+        const base = "https://raw.githubusercontent.com/Nailington/3kh0-assets/aeb371b7e88542fd5e61eeed9e967a446d84fe1b/1/";
+        const files = [
+            "js/animframe_polyfill.js",
+            "js/keyboard_input_manager.js",
+            "js/html_actuator.js",
+            "js/grid.js",
+            "js/tile.js",
+            "js/local_score_manager.js",
+            "js/game_manager.js",
+            "js/application.js"
+        ];
+
+        async function loadText(path) {
+            const response = await fetch(base + path);
+            if (!response.ok) throw new Error("Failed to load " + path + ": " + response.status);
+            return response.text();
+        }
+
+        async function initialize() {
+            try {
+                const css = await loadText("style/main.css");
+                const style = document.createElement("style");
+                style.textContent = css;
+                document.head.appendChild(style);
+
+                for (const file of files) {
+                    const code = await loadText(file);
+                    const script = document.createElement("script");
+                    script.textContent = code;
+                    document.body.appendChild(script);
+                }
+            } catch (error) {
+                console.error(error);
+                document.body.innerHTML = "<pre style='color:white;background:black;padding:20px'>Game failed to load: " + error.message + "</pre>";
+            }
+        }
+
+        initialize();
+    </script>
+</body>
+</html>
