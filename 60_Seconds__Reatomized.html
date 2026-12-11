@@ -1,19 +1,134 @@
-<!-- Downloaded from unblockedzone. join discord.gg/v66D3fn4kD for 100+ links -->
+<!--
+60 Seconds! Reatomized downloaded from gn-math! at 12/10/2026
+
+https://gn-math.dev
+https://discord.gg/gn-math
+-->
 <!DOCTYPE html>
 <html lang="en-us">
   <head>
-    <link rel="shortcut icon" href="https://cdn.jsdelivr.net/gh/usheje883-maker/60-Seconds-Webport@main/Image.png">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/usheje883-maker/60-Seconds-Webport@main/TemplateData/style.css">
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-PXHK7Q7G3Z"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag() {
-    dataLayer.push(arguments);
-  }
-  gtag("js", new Date());
-  gtag("config", "G-PXHK7Q7G3Z");
-</script>
-</head>
+    <meta charset="utf-8" />
+    <title>60 Seconds!</title>
+    <!-- Everything now comes from raw.githubusercontent.com -->
+    <base
+      href="https://raw.githubusercontent.com/usheje883-maker/60-Seconds-Webport/main/"
+    />
+    <link
+      rel="shortcut icon"
+      href="https://raw.githubusercontent.com/usheje883-maker/60-Seconds-Webport/main/Image.png"
+    />
+
+    <!--
+      raw.githubusercontent.com serves every file as text/plain + X-Content-Type-Options: nosniff,
+      so browsers refuse to run <script src> / apply <link rel=stylesheet> pointing at it.
+      fetch()/XHR still work (CORS is open), so this patch runs FIRST: whenever any code
+      (this page or Unity's own loader) appends a script/stylesheet that lives on raw, we download
+      the text ourselves and give the browser a blob: URL with the correct MIME type instead.
+    -->
+    <script>
+      (function () {
+        var RAW = "https://raw.githubusercontent.com/";
+
+        // .wasm from raw is not application/wasm, so streaming compile would fail -> use plain bytes
+        if (window.WebAssembly) {
+          if (WebAssembly.instantiateStreaming) {
+            WebAssembly.instantiateStreaming = function (resp, imports) {
+              return Promise.resolve(resp)
+                .then(function (r) { return r.arrayBuffer(); })
+                .then(function (buf) { return WebAssembly.instantiate(buf, imports); });
+            };
+          }
+          if (WebAssembly.compileStreaming) {
+            WebAssembly.compileStreaming = function (resp) {
+              return Promise.resolve(resp)
+                .then(function (r) { return r.arrayBuffer(); })
+                .then(function (buf) { return WebAssembly.compile(buf); });
+            };
+          }
+        }
+
+        function fixCss(css, url) {
+          var dir = url.replace(/[?#].*$/, "").replace(/[^\/]*$/, "");
+          return css.replace(/url\(\s*(['"]?)([^)'"]+)\1\s*\)/g, function (m, q, p) {
+            if (/^(data:|https?:|blob:|#)/i.test(p)) return m;
+            return 'url("' + new URL(p, dir).href + '")';
+          });
+        }
+
+        // 1 = classic script on raw, 2 = stylesheet on raw, 0 = leave alone
+        function kind(node) {
+          if (!node || node.nodeType !== 1) return 0;
+          if (node.tagName === "SCRIPT") {
+            var ty = (node.getAttribute("type") || "").toLowerCase();
+            var ok = ty === "" || ty === "text/javascript" || ty === "application/javascript";
+            return ok && node.src && node.src.indexOf(RAW) === 0 ? 1 : 0;
+          }
+          if (node.tagName === "LINK" && /stylesheet/i.test(node.rel || "") && node.href && node.href.indexOf(RAW) === 0) return 2;
+          return 0;
+        }
+
+        function toBlobUrl(node, k) {
+          var url = k === 1 ? node.src : node.href;
+          return fetch(url)
+            .then(function (r) {
+              if (!r.ok) throw new Error(url + " -> HTTP " + r.status);
+              return r.text();
+            })
+            .then(function (text) {
+              var blob =
+                k === 1
+                  ? new Blob([text + "\n//# sourceURL=" + url], { type: "text/javascript" })
+                  : new Blob([fixCss(text, url)], { type: "text/css" });
+              var b = URL.createObjectURL(blob);
+              if (k === 1) node.src = b;
+              else node.href = b;
+            });
+        }
+
+        function wrap(name) {
+          var orig = Node.prototype[name];
+          Node.prototype[name] = function (node) {
+            var k = kind(node);
+            if (!k) return orig.apply(this, arguments);
+            var self = this, args = arguments;
+            toBlobUrl(node, k).then(
+              function () { orig.apply(self, args); },
+              function (e) {
+                console.error("[raw loader]", e);
+                node.dispatchEvent(new Event("error"));
+              }
+            );
+            return node;
+          };
+        }
+        wrap("appendChild");
+        wrap("insertBefore");
+      })();
+    </script>
+
+    <script>
+      // Unity template stylesheet (relative image urls inside it get rewritten to raw)
+      (function () {
+        var l = document.createElement("link");
+        l.rel = "stylesheet";
+        l.href = "https://raw.githubusercontent.com/usheje883-maker/60-Seconds-Webport/main/TemplateData/style.css";
+        document.head.appendChild(l);
+      })();
+    </script>
+
+    <script
+      async=""
+      src="https://www.googletagmanager.com/gtag/js?id=G-PXHK7Q7G3Z"
+    ></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag("js", new Date());
+      gtag("config", "G-PXHK7Q7G3Z");
+    </script>
+  </head>
   <body>
     <div id="unity-container" class="unity-desktop">
       <canvas id="unity-canvas"></canvas>
@@ -23,7 +138,7 @@
           <div id="unity-progress-bar-full"></div>
         </div>
       </div>
-      <div id="unity-warning"> </div>
+      <div id="unity-warning"></div>
     </div>
     <script>
       var container = document.querySelector("#unity-container");
@@ -31,73 +146,93 @@
       var loadingBar = document.querySelector("#unity-loading-bar");
       var progressBarFull = document.querySelector("#unity-progress-bar-full");
       var warningBanner = document.querySelector("#unity-warning");
-
       function unityShowBanner(msg, type) {
         function updateBannerVisibility() {
-          warningBanner.style.display = warningBanner.children.length ? 'block' : 'none';
+          warningBanner.style.display = warningBanner.children.length
+            ? "block"
+            : "none";
         }
-        var div = document.createElement('div');
+        var div = document.createElement("div");
         div.innerHTML = msg;
         warningBanner.appendChild(div);
-        if (type == 'error') div.style = 'background: red; padding: 10px;';
+        if (type == "error") div.style = "background: red; padding: 10px;";
         else {
-          if (type == 'warning') div.style = 'background: yellow; padding: 10px;';
-          setTimeout(function() {
+          if (type == "warning")
+            div.style = "background: yellow; padding: 10px;";
+          setTimeout(function () {
             warningBanner.removeChild(div);
             updateBannerVisibility();
           }, 5000);
         }
         updateBannerVisibility();
       }
-
-      var baseUrl = "https://cdn.jsdelivr.net/gh/usheje883-maker/60-Seconds-Webport@main/";
+      var baseUrl =
+        "https://raw.githubusercontent.com/usheje883-maker/60-Seconds-Webport/main/";
       var buildUrl = baseUrl + "Build";
       var loaderUrl = buildUrl + "/Build.loader.js";
       loadingBar.style.display = "block";
-
-      var dataFiles = ["Build.data.unityweb.0","Build.data.unityweb.1","Build.data.unityweb.2","Build.data.unityweb.3","Build.data.unityweb.4","Build.data.unityweb.5"];
-
-      Promise.all(dataFiles.map(function(f) {
-        return fetch(buildUrl + "/" + f).then(function(r) { if (!r.ok) throw Error("Failed "+f); return r.arrayBuffer(); });
-      })).then(function(parts){
-        var total = parts.reduce(function(s, b) { return s + b.byteLength; }, 0);
-        var combined = new Uint8Array(total);
-        var off = 0;
-        parts.forEach(function(buf) { combined.set(new Uint8Array(buf), off); off += buf.byteLength; });
-        var dataBlob = URL.createObjectURL(new Blob([combined]));
-
-        var config = {
-          dataUrl: dataBlob,
-          frameworkUrl: buildUrl + "/Build.framework.js.unityweb",
-          codeUrl: buildUrl + "/Build.wasm.unityweb",
-          streamingAssetsUrl: baseUrl + "StreamingAssets",
-          companyName: "Robot Gentleman",
-          productName: "60 Seconds",
-          productVersion: "1.0",
-          showBanner: unityShowBanner,
-        };
-
-        if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
-          container.className = "unity-mobile";
-          config.devicePixelRatio = 1;
-          unityShowBanner('WebGL builds are not supported on mobile devices.');
-        }
-
-        var script = document.createElement("script");
-        script.src = loaderUrl;
-        script.onload = function(){
-          createUnityInstance(canvas, config, function(progress){
-            progressBarFull.style.width = 100 * progress + "%";
-          }).then(function(unityInstance){
-            loadingBar.style.display = "none";
-          }).catch(function(message){
-            alert(message);
+      var dataFiles = [
+        "Build.data.unityweb.0",
+        "Build.data.unityweb.1",
+        "Build.data.unityweb.2",
+        "Build.data.unityweb.3",
+        "Build.data.unityweb.4",
+        "Build.data.unityweb.5",
+      ];
+      Promise.all(
+        dataFiles.map(function (f) {
+          return fetch(buildUrl + "/" + f).then(function (r) {
+            if (!r.ok) throw Error("Failed " + f);
+            return r.arrayBuffer();
           });
-        };
-        document.body.appendChild(script);
-      });
+        }),
+      )
+        .then(function (parts) {
+          var total = parts.reduce(function (s, b) {
+            return s + b.byteLength;
+          }, 0);
+          var combined = new Uint8Array(total);
+          var off = 0;
+          parts.forEach(function (buf) {
+            combined.set(new Uint8Array(buf), off);
+            off += buf.byteLength;
+          });
+          var dataBlob = URL.createObjectURL(new Blob([combined]));
+          var config = {
+            dataUrl: dataBlob,
+            frameworkUrl: buildUrl + "/Build.framework.js.unityweb",
+            codeUrl: buildUrl + "/Build.wasm.unityweb",
+            streamingAssetsUrl: baseUrl + "StreamingAssets",
+            companyName: "Robot Gentleman",
+            productName: "60 Seconds",
+            productVersion: "1.0",
+            showBanner: unityShowBanner,
+          };
+          if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
+            container.className = "unity-mobile";
+            config.devicePixelRatio = 1;
+            unityShowBanner("WebGL builds are not supported on mobile devices.");
+          }
+          var script = document.createElement("script");
+          script.src = loaderUrl;
+          script.onload = function () {
+            createUnityInstance(canvas, config, function (progress) {
+              progressBarFull.style.width = 100 * progress + "%";
+            })
+              .then(function (unityInstance) {
+                loadingBar.style.display = "none";
+              })
+              .catch(function (message) {
+                alert(message);
+              });
+          };
+          // patched appendChild -> loader is fetched from raw and run from a blob: URL
+          document.body.appendChild(script);
+        })
+        .catch(function (e) {
+          console.error("[60 Seconds] load failed:", e);
+          unityShowBanner("Load failed: " + e.message, "error");
+        });
     </script>
-  
-<script>try{var _n=document.createElement("div");_n.style.cssText="position:fixed;bottom:8px;right:8px;z-index:2147483647;background:rgba(0,0,0,.65);color:#fff;font:11px/1.4 Arial,sans-serif;padding:5px 9px;border-radius:5px;pointer-events:none;max-width:80vw;";_n.textContent="Downloaded from unblockedzone. join discord.gg/v66D3fn4kD for 100+ links";(document.body||document.documentElement).appendChild(_n);}catch(e){}</script>
-</body>
+  </body>
 </html>
