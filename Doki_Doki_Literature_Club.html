@@ -1,19 +1,105 @@
-<!DOCTYPE html>
-
-
-<!-- Ultimate Game Stash file--> 
+<!-- Ultimate Game Stash file-->
 <!-- For the regularly updating doc go to https://docs.google.com/document/d/1_FmH3BlSBQI7FGgAQL59-ZPe8eCxs35wel6JUyVaG8Q/ -->
-
 
 <!doctype html>
 <html lang="en-us">
 
 <head>
+    <!-- Everything now comes from raw.githubusercontent.com -->
     <base href="https://raw.githubusercontent.com/bubblfan/google-class/d0cbe7c43047eb95d3c1455877387d540128e98e/dokidoki/">
     <meta charset="utf-8">
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
     <title>Doki Doki Literature Club! (Ren'Py Mod)</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!--
+      raw.githubusercontent.com serves every file as text/plain + X-Content-Type-Options: nosniff,
+      so browsers refuse to run <script src> / apply <link rel=stylesheet> pointing at it.
+      fetch()/XHR still work (CORS is open), so this patch runs FIRST: whenever any code
+      (this page or Ren'Py's own loader) appends a script/stylesheet that lives on raw, we download
+      the text ourselves and give the browser a blob: URL with the correct MIME type instead.
+    -->
+    <script>
+        (function () {
+            var RAW = "https://raw.githubusercontent.com/";
+
+            // .wasm from raw is not application/wasm, so streaming compile would fail -> use plain bytes
+            if (window.WebAssembly) {
+                if (WebAssembly.instantiateStreaming) {
+                    WebAssembly.instantiateStreaming = function (resp, imports) {
+                        return Promise.resolve(resp)
+                            .then(function (r) { return r.arrayBuffer(); })
+                            .then(function (buf) { return WebAssembly.instantiate(buf, imports); });
+                    };
+                }
+                if (WebAssembly.compileStreaming) {
+                    WebAssembly.compileStreaming = function (resp) {
+                        return Promise.resolve(resp)
+                            .then(function (r) { return r.arrayBuffer(); })
+                            .then(function (buf) { return WebAssembly.compile(buf); });
+                    };
+                }
+            }
+
+            function fixCss(css, url) {
+                var dir = url.replace(/[?#].*$/, "").replace(/[^\/]*$/, "");
+                return css.replace(/url\(\s*(['"]?)([^)'"]+)\1\s*\)/g, function (m, q, p) {
+                    if (/^(data:|https?:|blob:|#)/i.test(p)) return m;
+                    return 'url("' + new URL(p, dir).href + '")';
+                });
+            }
+
+            // 1 = classic script on raw, 2 = stylesheet on raw, 0 = leave alone
+            function kind(node) {
+                if (!node || node.nodeType !== 1) return 0;
+                if (node.tagName === "SCRIPT") {
+                    var ty = (node.getAttribute("type") || "").toLowerCase();
+                    var ok = ty === "" || ty === "text/javascript" || ty === "application/javascript";
+                    return ok && node.src && node.src.indexOf(RAW) === 0 ? 1 : 0;
+                }
+                if (node.tagName === "LINK" && /stylesheet/i.test(node.rel || "") && node.href && node.href.indexOf(RAW) === 0) return 2;
+                return 0;
+            }
+
+            function toBlobUrl(node, k) {
+                var url = k === 1 ? node.src : node.href;
+                return fetch(url)
+                    .then(function (r) {
+                        if (!r.ok) throw new Error(url + " -> HTTP " + r.status);
+                        return r.text();
+                    })
+                    .then(function (text) {
+                        var blob =
+                            k === 1
+                                ? new Blob([text + "\n//# sourceURL=" + url], { type: "text/javascript" })
+                                : new Blob([fixCss(text, url)], { type: "text/css" });
+                        var b = URL.createObjectURL(blob);
+                        if (k === 1) node.src = b;
+                        else node.href = b;
+                    });
+            }
+
+            function wrap(name) {
+                var orig = Node.prototype[name];
+                Node.prototype[name] = function (node) {
+                    var k = kind(node);
+                    if (!k) return orig.apply(this, arguments);
+                    var self = this, args = arguments;
+                    toBlobUrl(node, k).then(
+                        function () { orig.apply(self, args); },
+                        function (e) {
+                            console.error("[raw loader]", e);
+                            node.dispatchEvent(new Event("error"));
+                        }
+                    );
+                    return node;
+                };
+            }
+            wrap("appendChild");
+            wrap("insertBefore");
+        })();
+    </script>
+
     <link rel="manifest" href="manifest.json" crossorigin="use-credentials" />
     <link rel="icon" href="icons/icon-72x72.png" sizes="72x72" type="image/png" />
     <link rel="icon" href="icons/icon-96x96.png" sizes="96x96" type="image/png" />
@@ -251,6 +337,7 @@
                     });
                 }
             }
+            // patched appendChild -> these two are fetched from raw and run from blob: URLs
             const pre = document.createElement('script');
             pre.src = 'renpy-pre.js';
             document.body.appendChild(pre);
@@ -260,6 +347,9 @@
             renpy.type = 'text/javascript';
             renpy.async = true;
             document.body.appendChild(renpy);
+        }).catch(function (e) {
+            console.error("[DDLC] load failed:", e);
+            alert("Load failed: " + e.message);
         });
     </script>
 </body>
