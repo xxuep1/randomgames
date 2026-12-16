@@ -1,0 +1,50 @@
+```html
+<!-- shxyder -->
+<!-- ugs file -->
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>eaglercraft mod launcher</title>
+</head>
+<body>
+    <script>
+        async function run() {
+            const urls = [
+                "https://raw.githubusercontent.com/shayderrr/eaglercraft/main/PineTools.com_files/cleaglerforge.html.part1",
+                "https://raw.githubusercontent.com/shayderrr/eaglercraft/main/PineTools.com_files/cleaglerforge.html.part2",
+                "https://raw.githubusercontent.com/shayderrr/eaglercraft/main/PineTools.com_files/cleaglerforge.html.part3",
+                "https://raw.githubusercontent.com/shayderrr/eaglercraft/main/PineTools.com_files/cleaglerforge.html.part4"
+            ];
+
+            let fullHtml = "";
+
+            try {
+                for (const u of urls) {
+                    const res = await fetch(u);
+
+                    if (!res.ok) {
+                        throw new Error("Failed to load: " + u + " (" + res.status + ")");
+                    }
+
+                    fullHtml += await res.text();
+                }
+
+                console.log("If you're on a blank screen, just keep waiting. It takes a while.");
+
+                document.open();
+                document.write(fullHtml);
+                document.close();
+
+            } catch (err) {
+                console.error(err);
+                document.body.innerHTML = "Failed to load Eaglercraft: " + err.message;
+            }
+        }
+
+        run();
+    </script>
+</body>
+</html>
+```
