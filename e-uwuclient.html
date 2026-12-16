@@ -1,0 +1,45 @@
+```html
+<!-- shxyder -->
+<!-- ultimate game stash file -->
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>UwU Client</title>
+</head>
+<body>
+    <script>
+        async function loadAndRun() {
+            const urls = [
+                "https://raw.githubusercontent.com/shayderrr/eaglercraft/main/uwuclient/cluwuclient.html.part1",
+                "https://raw.githubusercontent.com/shayderrr/eaglercraft/main/uwuclient/cluwuclient.html.part2"
+            ];
+
+            let fullHtml = "";
+
+            try {
+                for (const u of urls) {
+                    const res = await fetch(u);
+
+                    if (!res.ok) {
+                        throw new Error("Failed to load " + u + ": " + res.status);
+                    }
+
+                    fullHtml += await res.text();
+                }
+
+                document.open();
+                document.write(fullHtml);
+                document.close();
+
+            } catch (err) {
+                console.error(err);
+                document.body.innerHTML = "Failed to load UwU Client: " + err.message;
+            }
+        }
+
+        loadAndRun();
+    </script>
+</body>
+</html>
+```
