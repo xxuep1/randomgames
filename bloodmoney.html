@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BLOODMONEY!</title>
+
+    <!-- Everything loads from raw.githubusercontent.com. Change "main" if your branch differs. -->
+    <base href="https://raw.githubusercontent.com/giorgirick2-gif/game-webports-onawebsite/main/bloodmoney/" />
+    <link rel="icon" href="icon/icon.png" type="image/png" />
+    <link rel="apple-touch-icon" href="icon/icon.png" />
+  </head>
+  <body style="background-color: black">
+    <script>
+      // raw.githubusercontent.com serves files as text/plain + nosniff, so <script src> and
+      // <link rel=stylesheet> are blocked. Fetch them as text and inject them inline instead.
+      // Inline code still resolves relative paths (img/, audio/, data/...) against <base>.
+      (async function () {
+        const fetchText = (p) =>
+          fetch(new URL(p, document.baseURI)).then((r) => {
+            if (!r.ok) throw new Error(p + " -> HTTP " + r.status);
+            return r.text();
+          });
+        const runJS = (code) => {
+          const s = document.createElement("script");
+          s.textContent = code;
+          document.body.appendChild(s);
+        };
+
+        const scripts = [
+          "js/libs/pixi.js",
+          "js/libs/pixi-tilemap.js",
+          "js/libs/pixi-picture.js",
+          "js/libs/fpsmeter.js",
+          "js/libs/lz-string.js",
+          "js/libs/iphone-inline-video.browser.js",
+          "js/rpg_core.js",
+          "js/rpg_managers.js",
+          "js/rpg_objects.js",
+          "js/rpg_scenes.js",
+          "js/rpg_sprites.js",
+          "js/rpg_windows.js",
+          "js/plugins.js",
+          "js/main.js",
+        ];
+
+        try {
+          // font stylesheet (inline <style>, so url() still resolves against <base>)
+          fetchText("fonts/gamefont.css")
+            .then((css) => {
+              const st = document.createElement("style");
+              st.textContent = css;
+              document.head.appendChild(st);
+            })
+            .catch((e) => console.warn("font css failed:", e));
+
+          // start all downloads at once, but execute strictly in order
+          const codes = scripts.map(fetchText);
+
+          for (let i = 0; i < scripts.length; i++) {
+            const name = scripts[i];
+
+            if (name === "js/main.js") {
+              // MV loads each plugin by creating a <script src> (blocked on raw).
+              // Replace that with fetch + inline, keeping plugin order.
+              let chain = Promise.resolve();
+              PluginManager.loadScript = function (n) {
+                const url = this._path + n;
+                const p = fetchText(url);
+                chain = chain
+                  .then(() => p)
+                  .then(runJS)
+                  .catch(() => PluginManager.onError({ target: { _url: url } }));
+              };
+
+              runJS(await codes[i]); // main.js: sets up plugins + window.onload
+              const start = window.onload;
+              window.onload = null; // load event has probably already fired; we start manually
+              await chain; // wait for every plugin to finish
+              if (typeof start === "function") start();
+              continue;
+            }
+
+            runJS(await codes[i]);
+          }
+        } catch (e) {
+          console.error(e);
+          document.body.insertAdjacentHTML(
+            "beforeend",
+            '<pre style="color:#f66;padding:1em;white-space:pre-wrap">Failed to load game files: ' +
+              String(e.message || e).replace(/</g, "&lt;") +
+              "</pre>"
+          );
+        }
+      })();
+    </script>
+
+    <script>
+      // Mobile touch controls (unchanged from the original)
+      (function () {
+        const isMobile =
+          /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
+            navigator.userAgent
+          );
+        if (!isMobile) return;
+        let i = setInterval(function () {
+          if (window.fullSetupComplete) {
+            let zoneStatic = document.createElement("div");
+            zoneStatic.style =
+              "position: fixed; bottom: 0; left: 0; z-index: 9999; width: 500px; height: 500px;";
+            let internal = document.createElement("div");
+            internal.style = "position: relative; width: 100%; height: 100%;";
+            zoneStatic.appendChild(internal);
+            let joystick = nipplejs.create({
+              mode: "semi",
+              zone: internal,
+              color: "red",
+              catchDistance: 30,
+            });
+            setTimeout(function () {
+              joystick.on("dir", function (e, data) {
+                let dirs = ["up", "down", "left", "right"];
+                for (let o of dirs) {
+                  if (o !== data.direction.angle) fakeInput.up(o);
+                  else fakeInput.down(o);
+                }
+              });
+              joystick.on("end", function () {
+                for (let o of ["up", "down", "left", "right"]) fakeInput.up(o);
+              });
+            }, 100);
+            document.body.appendChild(zoneStatic);
+            const createButton = (text, key, bottom, right, bgColor) => {
+              let button = document.createElement("div");
+              button.style = `position: fixed; bottom: ${bottom}; right: ${right}; width: 10vw; height: 10vw; background: ${bgColor}; color: white; touch-action: none; z-index: 999999; display: flex; align-items: center; justify-content: center; font-family: sans-serif; font-size: 3vw; border-radius: 50%;`;
+              button.innerText = text;
+              button.addEventListener("touchstart", function (e) {
+                e.preventDefault();
+                fakeInput.down(key);
+              });
+              button.addEventListener("touchend", function (e) {
+                e.preventDefault();
+                fakeInput.up(key);
+              });
+              document.body.appendChild(button);
+              return button;
+            };
+            createButton("OK", "ok", "5vw", "5vw", "#0f08");
+            createButton("ESC", "escape", "5vw", "15vw", "#f008");
+            createButton("TAG", "tag", "15vw", "15vw", "#00f8");
+            createButton("RUN", "shift", "15vw", "5vw", "#f0f8");
+            clearInterval(i);
+          }
+        }, 100);
+      })();
+    </script>
+  </body>
+</html>
