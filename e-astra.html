@@ -1,0 +1,47 @@
+```html
+<!-- shxyder -->
+<!-- ugs file -->
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>archimedesclient</title>
+</head>
+<body>
+    <script>
+        async function loadAndRun() {
+            const urls = [
+                "https://raw.githubusercontent.com/larpinguser/fixed-games/main/eagler-clients/astra/clastrawasm.html.part1",
+                "https://raw.githubusercontent.com/larpinguser/fixed-games/main/eagler-clients/astra/clastrawasm.html.part2",
+                "https://raw.githubusercontent.com/larpinguser/fixed-games/main/eagler-clients/astra/clastrawasm.html.part3"
+            ];
+
+            let fullHtml = "";
+
+            try {
+                for (const u of urls) {
+                    const res = await fetch(u);
+
+                    if (!res.ok) {
+                        throw new Error("Failed to load: " + u + " (" + res.status + ")");
+                    }
+
+                    fullHtml += await res.text();
+                }
+
+                document.open();
+                document.write(fullHtml);
+                document.close();
+
+            } catch (err) {
+                console.error(err);
+                document.body.innerHTML = "Failed to load Archimedes Client: " + err.message;
+            }
+        }
+
+        loadAndRun();
+    </script>
+</body>
+</html>
+```
